@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cyber OS — Offizielle Download-Seite für die datenschutzorientierte Android-App mit E2EE-Messenger, CyberFon SIM-Telefon, KI-Assistent und Hardware-Transfer.">
+  <meta name="theme-color" content="#050A14">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'none';">
+  <title>Cyber OS — Offizieller APK-Download</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050A14'/%3E%3Cpath d='M32 10L50 18V32C50 43.2 42.3 51.8 32 55C21.7 51.8 14 43.2 14 32V18L32 10Z' fill='none' stroke='%2300E5FF' stroke-width='3.5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='31' r='6' fill='%2300F0A8'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg-void: #050a14;
+      --bg-surface: #0b1322;
+      --bg-card: #101b30;
+      --border: #1e3152;
+      --border-bright: rgba(0, 229, 255, 0.42);
+      --cyan: #00e5ff;
+      --emerald: #00f0a8;
+      --amber: #ffba49;
+      --red: #ff5c77;
+      --text-primary: #eaf3ff;
+      --text-secondary: #9bb1cf;
+      --text-muted: #6f86a6;
+      --radius: 20px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 20%, rgba(0, 240, 168, 0.11), transparent 34%),
+        linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 44px 44px, 44px 44px;
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, label:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: min(1080px, 100% - 32px);
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(5, 10, 20, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-primary);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid var(--border-bright);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 6px 4px;
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    main {
+      padding: 40px 0 72px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 48px;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: rgba(0, 240, 168, 0.1);
+      border: 1px solid rgba(0, 240, 168, 0.35);
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    h1 span {
+      background: linear-gradient(95deg, var(--cyan), var(--emerald));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lead {
+      color: var(--text-secondary);
+      font-size: 1.06rem;
+      max-width: 58ch;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 22px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), #00c990);
+      color: #031018;
+      box-shadow: 0 8px 28px rgba(0, 240, 168, 0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(16, 27, 48, 0.9);
+      color: var(--cyan);
+      border-color: var(--border-bright);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .btn-small {
+      min-height: 38px;
+      padding: 0 14px;
+      font-size: 0.84rem;
+      border-radius: 10px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(16, 27, 48, 0.92), rgba(11, 19, 34, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-highlight {
+      border-color: var(--border-bright);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-loading {
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+    }
+
+    .status-ready {
+      color: var(--emerald);
+      background: rgba(0, 240, 168, 0.12);
+      border: 1px solid rgba(0, 240, 168, 0.35);
+    }
+
+    .status-pending {
+      color: var(--amber);
+      background: rgba(255, 186, 73, 0.12);
+      border: 1px solid rgba(255, 186, 73, 0.35);
+    }
+
+    .meta-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .meta-item {
+      background: rgba(5, 10, 20, 0.58);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .meta-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .notice {
+      background: rgba(255, 186, 73, 0.08);
+      border: 1px solid rgba(255, 186, 73, 0.32);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #ffe3b0;
+    }
+
+    .notice-ok {
+      background: rgba(0, 240, 168, 0.08);
+      border-color: rgba(0, 240, 168, 0.34);
+      color: #b8ffe8;
+    }
+
+    .notice-err {
+      background: rgba(255, 92, 119, 0.08);
+      border-color: rgba(255, 92, 119, 0.36);
+      color: #ffc2cc;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    section {
+      margin-bottom: 52px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: rgba(16, 27, 48, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .feature-card h3 {
+      font-size: 1.04rem;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #031018;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      margin-bottom: 6px;
+    }
+
+    .checksum-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(5, 10, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .checksum-value {
+      flex: 1;
+      min-width: 180px;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      word-break: break-all;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-bright);
+      background: rgba(5, 10, 20, 0.55);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      background: rgba(0, 229, 255, 0.08);
+      border-color: var(--emerald);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(5, 10, 20, 0.8);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+    }
+
+    .perm-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .perm-chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(0, 229, 255, 0.09);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      color: var(--cyan);
+    }
+
+    .perm-chip-none {
+      background: rgba(0, 240, 168, 0.09);
+      border-color: rgba(0, 240, 168, 0.28);
+      color: var(--emerald);
+    }
+
+    .faq-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    details {
+      background: rgba(16, 27, 48, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-primary);
+      list-style-position: inside;
+    }
+
+    details p {
+      margin-top: 8px;
+      font-size: 0.91rem;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .grid-3, .steps {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid-3, .grid-2, .steps, .meta-list {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        gap: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="Cyber OS Startseite">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L20 6.5V12C20 16.9 16.5 20.6 12 22C7.5 20.6 4 16.9 4 12V6.5L12 3Z" stroke="#00E5FF" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="12" cy="11.5" r="2.7" fill="#00F0A8"/>
+          </svg>
+        </span>
+        <span>CYBER OS</span>
+      </a>
+      <nav class="nav-links" aria-label="Hauptnavigation">
+        <a href="#features">Module</a>
+        <a href="#verify">Prüfsumme</a>
+        <a href="#install">Installation</a>
+        <a href="#security">Datenschutz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="pill"><span class="pill-dot" aria-hidden="true"></span>Open-Source · Zero Tracker</div>
+        <h1 id="hero-title"><span>Cyber OS</span> für Android herunterladen</h1>
+        <p class="hero-lead">
+          Futuristische, datenschutzorientierte Android-Umgebung mit echtem E2EE-Messenger,
+          <strong>CyberFon (SIM)</strong> Mobilfunk-Anrufen, KI-Schwachstellen-Wächter, Tracker-freiem Browser,
+          PassTresor mit 2FA-TOTP sowie verschlüsselter USB-Serial-, Bluetooth- und NFC-Übertragung.
+        </p>
+        <div class="actions">
+          <a id="primary-download-btn" class="btn btn-primary" href="#install" aria-disabled="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4V15M12 15L7.5 10.5M12 15L16.5 10.5M5 19H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="primary-download-label">Release wird geprüft…</span>
+          </a>
+          <a id="releases-link" class="btn btn-secondary" href="#repo-config" rel="noopener noreferrer">
+            GitHub Releases
+          </a>
+        </div>
+        <p id="status-hint" class="section-sub"></p>
+      </div>
+
+      <aside class="card card-highlight" aria-label="Release-Informationen">
+        <div>
+          <div class="status-row">
+            <strong>Download-Status</strong>
+            <span id="release-status-badge" class="status-badge status-loading">Prüfe…</span>
+          </div>
+          <div class="meta-list" style="margin-top: 16px;">
+            <div class="meta-item">
+              <div class="meta-label">Version</div>
+              <div id="meta-version" class="meta-value mono">—</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">Dateigröße</div>
+              <div id="meta-size" class="meta-value mono">—</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">Android</div>
+              <div class="meta-value mono">API 24+ (7.0+)</div>
+            </div>
+            <div class="meta-item">
+              <div class="meta-label">Paket-ID</div>
+              <div class="meta-value mono" style="font-size: 0.78rem;">com.aistudio.cyberos.vxrqkn</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="release-notice" class="notice">
+          Verbinde mit GitHub Releases, um die neueste signierte APK-Datei automatisch zu erkennen.
+        </div>
+
+        <div id="release-sha-wrap" class="hidden">
+          <div class="meta-label">Offizielle SHA-256-Prüfsumme</div>
+          <div class="checksum-box">
+            <span id="release-sha-text" class="checksum-value mono">—</span>
+            <button id="copy-sha-btn" type="button" class="btn btn-secondary btn-small">Kopieren</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="features" aria-labelledby="features-title">
+      <div class="section-head">
+        <div>
+          <h2 id="features-title">10 integrierte, reale Module</h2>
+          <p class="section-sub">Keine Platzhalter oder Demo-Apps — jede App ist sofort einsatzbereit.</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <article class="feature-card">
+          <span class="feature-tag">Mobilfunk</span>
+          <h3>CyberFon (SIM)</h3>
+          <p>Echte Anrufe über deine SIM-Karte mit Dual-SIM-Auswahl, Wählfeld, lokalem Verlauf und Notruf-Schutz via System-Dialer.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-tag">Kryptografie</span>
+          <h3>CyberCrypt E2EE-Chat</h3>
+          <p>Ende-zu-Ende-Verschlüsselung per ECDH-P256 &amp; AES-256-GCM mit Cloud-Relay, Offline-<code>cybermsg://</code>-Paketen und Auto-Löschung.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-tag">KI &amp; Code</span>
+          <h3>CORTEX &amp; DEV-CORE</h3>
+          <p>Intelligenter Assistent, Programmier-Modus (Kotlin, Python u.a.) und präventive KI-Schwachstellenanalyse.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-tag">Datenschutz</span>
+          <h3>Vektor Browser</h3>
+          <p>Integrierter Privacy-Browser mit HTTPS-Upgrade, Tracker-Blocker, JS-Schalter, Do-Not-Track und Sitzungs-Bereinigung.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-tag">Tresor</span>
+          <h3>PassTresor &amp; 2FA TOTP</h3>
+          <p><code>SecureRandom</code>-Passwortgenerator mit Entropie-Anzeige und echter RFC-6238-Authenticator für 6-stellige 2FA-Codes.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-tag">Hardware</span>
+          <h3>USB-Serial, BT &amp; NFC</h3>
+          <p>Verschlüsselter Datei-Transfer über USB-OTG, Cyber Pairing per Bluetooth/NFC und komplette Migration „Cyber To New Cyber“.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install" aria-labelledby="install-title">
+      <div class="section-head">
+        <div>
+          <h2 id="install-title">Installation in 3 Schritten</h2>
+          <p class="section-sub">So installierst du die Cyber OS APK sicher auf deinem Android-Smartphone.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>APK herunterladen</h3>
+          <p class="section-sub">Tippe oben auf den Download-Button, um die aktuelle <code>.apk</code>-Datei aus den GitHub Releases zu laden.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Integrität prüfen</h3>
+          <p class="section-sub">Optional: Ziehe die APK unten in den lokalen SHA-256-Prüfer. Die Datei verlässt deinen Browser dabei niemals.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Auf Android installieren</h3>
+          <p class="section-sub">Öffne die APK im Datei-Manager, erlaube bei Bedarf „Aus unbekannten Quellen installieren“ und starte Cyber OS.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="verify" aria-labelledby="verify-title">
+      <div class="section-head">
+        <div>
+          <h2 id="verify-title">Lokaler SHA-256 APK-Prüfer</h2>
+          <p class="section-sub">Berechnet die Prüfsumme vollständig lokal über die Web Crypto API (kein Upload).</p>
+        </div>
+      </div>
+      <div class="card">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="APK-Datei zur SHA-256-Prüfung auswählen">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3L20 6.5V12C20 16.9 16.5 20.6 12 22C7.5 20.6 4 16.9 4 12V6.5L12 3Z" stroke="#00E5FF" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9 12L11.2 14.2L15.5 9.8" stroke="#00F0A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p><strong>APK-Datei hier ablegen</strong> oder manuell auswählen</p>
+          <label class="btn btn-secondary btn-small" for="apk-file-input">Datei auswählen</label>
+          <input id="apk-file-input" type="file" accept=".apk,application/vnd.android.package-archive" class="hidden">
+        </div>
+        <div id="verify-result" class="hidden" style="margin-top: 14px;">
+          <div id="verify-banner" class="notice notice-ok"></div>
+          <div class="checksum-box">
+            <span id="verify-hash" class="checksum-value mono"></span>
+            <button id="copy-local-sha-btn" type="button" class="btn btn-secondary btn-small">Kopieren</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security" aria-labelledby="security-title">
+      <div class="grid-2">
+        <div class="card">
+          <h2 id="security-title" style="margin-bottom: 10px;">Berechtigungen &amp; Transparenz</h2>
+          <p class="section-sub">Cyber OS nutzt ausschließlich minimal notwendige Systemrechte für seine echten Funktionen:</p>
+          <div class="perm-list">
+            <span class="perm-chip">CALL_PHONE (SIM-Anruf)</span>
+            <span class="perm-chip">READ_PHONE_STATE (Dual-SIM)</span>
+            <span class="perm-chip">INTERNET (Sync &amp; Browser)</span>
+            <span class="perm-chip">BLUETOOTH (Pairing / Migration)</span>
+            <span class="perm-chip">NFC (Kontaktkarte)</span>
+            <span class="perm-chip">USB-Host (Serial-Transfer)</span>
+            <span class="perm-chip perm-chip-none">Kein READ_CALL_LOG</span>
+            <span class="perm-chip perm-chip-none">Kein READ_CONTACTS</span>
+          </div>
+        </div>
+
+        <div id="repo-config" class="card">
+          <h2 style="margin-bottom: 10px;">GitHub-Quelle konfigurieren</h2>
+          <p class="section-sub">
+            Auf GitHub Pages wird dein Repository automatisch erkannt. Für eigene Domains oder lokales Testen kannst du es hier eintragen (<code>Benutzer/Repo</code>):
+          </p>
+          <form id="repo-form" class="input-row">
+            <label for="repo-input" class="hidden">GitHub Repository</label>
+            <input id="repo-input" type="text" placeholder="z.B. benutzername/cyber-os" autocomplete="off" spellcheck="false">
+            <button type="submit" class="btn btn-secondary">Laden</button>
+          </form>
+          <p id="repo-feedback" class="section-sub" style="margin-top: 8px; font-size: 0.84rem;"></p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title" style="margin-bottom: 14px;">Häufige Fragen</h2>
+      <div class="faq-list">
+        <details>
+          <summary>Warum steht dort „Noch kein APK-Release veröffentlicht“?</summary>
+          <p>
+            Erstelle in deinem GitHub-Repository unter <strong>Releases → Draft a new release</strong> ein Release (z. B. <code>v1.0.0</code>) und hänge die exportierte <code>CyberOS.apk</code> an. Alternativ kannst du eine Datei namens <code>CyberOS.apk</code> direkt in den Ordner <code>docs/</code> legen — diese Seite erkennt beide Wege automatisch.
+          </p>
+        </details>
+        <details>
+          <summary>Funktionieren echte Anrufe über die SIM-Karte?</summary>
+          <p>
+            Ja. CyberFon nutzt Androids natives Telefonsystem (<code>ACTION_CALL</code> / <code>TelecomManager.placeCall</code>). Voraussetzung ist ein Android-Smartphone mit eingelegter SIM-Karte und Mobilfunkempfang. Notrufe wie 112 oder 110 werden aus Sicherheitsgründen immer über den System-Dialer geöffnet.
+          </p>
+        </details>
+        <details>
+          <summary>Werden meine Daten bei der SHA-256-Prüfung hochgeladen?</summary>
+          <p>
+            Nein. Die Prüfsumme wird zu 100 % lokal im Arbeitsspeicher deines Browsers mit der Web Crypto API berechnet.
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Cyber OS · Zero-Tracker Download-Portal</span>
+      <span id="footer-repo" class="mono">Bereit für GitHub Pages</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "cyberos_github_repo";
+      var REPO_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+      var SHA_PATTERN = /^[a-fA-F0-9]{64}$/;
+
+      var primaryBtn = document.getElementById("primary-download-btn");
+      var primaryLabel = document.getElementById("primary-download-label");
+      var releasesLink = document.getElementById("releases-link");
+      var statusBadge = document.getElementById("release-status-badge");
+      var statusHint = document.getElementById("status-hint");
+      var releaseNotice = document.getElementById("release-notice");
+      var metaVersion = document.getElementById("meta-version");
+      var metaSize = document.getElementById("meta-size");
+      var shaWrap = document.getElementById("release-sha-wrap");
+      var shaText = document.getElementById("release-sha-text");
+      var copyShaBtn = document.getElementById("copy-sha-btn");
+      var copyLocalShaBtn = document.getElementById("copy-local-sha-btn");
+      var repoForm = document.getElementById("repo-form");
+      var repoInput = document.getElementById("repo-input");
+      var repoFeedback = document.getElementById("repo-feedback");
+      var footerRepo = document.getElementById("footer-repo");
+      var dropzone = document.getElementById("dropzone");
+      var apkFileInput = document.getElementById("apk-file-input");
+      var verifyResult = document.getElementById("verify-result");
+      var verifyBanner = document.getElementById("verify-banner");
+      var verifyHash = document.getElementById("verify-hash");
+
+      var officialSha256 = "";
+
+      function isSafeHttpsUrl(raw) {
+        if (typeof raw !== "string") return false;
+        try {
+          var parsed = new URL(raw, window.location.href);
+          return parsed.protocol === "https:" || (parsed.protocol === "http:" && parsed.hostname === "localhost");
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return "—";
+        var mb = bytes / (1024 * 1024);
+        return mb.toFixed(1).replace(".", ",") + " MB";
+      }
+
+      function setStatus(kind, label) {
+        statusBadge.textContent = label;
+        statusBadge.className = "status-badge " + (
+          kind === "ready" ? "status-ready" :
+          kind === "loading" ? "status-loading" : "status-pending"
+        );
+      }
+
+      function setNotice(el, kind, message) {
+        el.textContent = message;
+        el.className = "notice" + (
+          kind === "ok" ? " notice-ok" :
+          kind === "err" ? " notice-err" : ""
+        );
+      }
+
+      function enableDownload(url, label, version, sizeBytes, noticeMessage) {
+        if (!isSafeHttpsUrl(url)) return;
+        primaryBtn.setAttribute("href", url);
+        primaryBtn.setAttribute("download", "");
+        primaryBtn.removeAttribute("aria-disabled");
+        primaryLabel.textContent = label;
+        metaVersion.textContent = version || "Aktuell";
+        metaSize.textContent = formatBytes(sizeBytes);
+        setStatus("ready", "Download bereit");
+        setNotice(releaseNotice, "ok", noticeMessage);
+      }
+
+      function disableDownload(label, hintMessage, fallbackHref) {
+        primaryBtn.setAttribute("href", fallbackHref || "#repo-config");
+        primaryBtn.removeAttribute("download");
+        primaryBtn.setAttribute("aria-disabled", "true");
+        primaryLabel.textContent = label;
+        setStatus("pending", "APK ausstehend");
+        setNotice(releaseNotice, "warn", hintMessage);
+      }
+
+      function detectRepoFromHost() {
+        var params = new URLSearchParams(window.location.search);
+        var fromQuery = (params.get("repo") || "").trim();
+        if (REPO_PATTERN.test(fromQuery)) {
+          return fromQuery;
+        }
+
+        var host = window.location.hostname || "";
+        if (host.endsWith(".github.io")) {
+          var owner = host.slice(0, -".github.io".length);
+          var parts = window.location.pathname.split("/").filter(Boolean);
+          if (owner && parts.length >= 1) {
+            var candidate = owner + "/" + parts[0];
+            if (REPO_PATTERN.test(candidate)) {
+              return candidate;
+            }
+          }
+        }
+
+        try {
+          var saved = (localStorage.getItem(STORAGE_KEY) || "").trim();
+          if (REPO_PATTERN.test(saved)) {
+            return saved;
+          }
+        } catch (_err) {
+          // Storage disabled
+        }
+        return "";
+      }
+
+      async function copyText(text, btn) {
+        if (!text) return;
+        var original = btn.textContent;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          btn.textContent = "Kopiert!";
+        } catch (_err) {
+          btn.textContent = "Fehler";
+        }
+        window.setTimeout(function () {
+          btn.textContent = original;
+        }, 1600);
+      }
+
+      async function checkLocalApk() {
+        if (window.location.protocol !== "https:" && window.location.protocol !== "http:") {
+          return null;
+        }
+        try {
+          var res = await fetch("./CyberOS.apk", { method: "HEAD", cache: "no-store" });
+          if (!res.ok) return null;
+          var size = Number(res.headers.get("content-length") || "0");
+          return {
+            url: new URL("./CyberOS.apk", window.location.href).href,
+            size: size
+          };
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      async function loadFromRepo(repo) {
+        setStatus("loading", "Prüfe…");
+        shaWrap.classList.add("hidden");
+        officialSha256 = "";
+
+        if (repo && REPO_PATTERN.test(repo)) {
+          var releasesUrl = "https://github.com/" + repo + "/releases";
+          releasesLink.setAttribute("href", releasesUrl);
+          releasesLink.setAttribute("target", "_blank");
+          footerRepo.textContent = "github.com/" + repo;
+          repoInput.value = repo;
+        } else {
+          releasesLink.setAttribute("href", "#repo-config");
+          releasesLink.removeAttribute("target");
+          footerRepo.textContent = "GitHub Pages bereit";
+        }
+
+        // 1. Check optional GitHub Release first for version + checksum metadata
+        if (repo && REPO_PATTERN.test(repo)) {
+          try {
+            var apiRes = await fetch("https://api.github.com/repos/" + repo + "/releases/latest", {
+              headers: { "Accept": "application/vnd.github+json" }
+            });
+            if (apiRes.ok) {
+              var release = await apiRes.json();
+              var assets = Array.isArray(release.assets) ? release.assets : [];
+              var apk = assets.find(function (a) {
+                return typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk");
+              });
+              if (apk && isSafeHttpsUrl(apk.browser_download_url)) {
+                var version = typeof release.tag_name === "string" ? release.tag_name : "Release";
+                var dateLabel = "";
+                if (typeof release.published_at === "string") {
+                  var d = new Date(release.published_at);
+                  if (!Number.isNaN(d.getTime())) {
+                    dateLabel = " · " + d.toLocaleDateString("de-DE");
+                  }
+                }
+                enableDownload(
+                  apk.browser_download_url,
+                  "APK herunterladen (" + version + ")",
+                  version,
+                  Number(apk.size || 0),
+                  "Neuestes GitHub-Release gefunden: " + apk.name + dateLabel
+                );
+                statusHint.textContent = "Direkter HTTPS-Download von GitHub Releases (" + repo + ").";
+
+                // Read optional SHA-256 digest if GitHub exposes it
+                var digest = typeof apk.digest === "string" ? apk.digest.replace(/^sha256:/i, "").trim() : "";
+                if (SHA_PATTERN.test(digest)) {
+                  officialSha256 = digest.toLowerCase();
+                  shaText.textContent = officialSha256;
+                  shaWrap.classList.remove("hidden");
+                }
+                return;
+              }
+            }
+          } catch (_err) {
+            // Fall through to local APK check
+          }
+        }
+
+        // 2. Fallback: check for ./CyberOS.apk directly in /docs
+        var localApk = await checkLocalApk();
+        if (localApk) {
+          enableDownload(
+            localApk.url,
+            "CyberOS.apk herunterladen",
+            "Direkt-APK",
+            localApk.size,
+            "Direkte APK-Datei im GitHub-Pages-Ordner (/docs/CyberOS.apk) erkannt."
+          );
+          statusHint.textContent = "Direkter HTTPS-Download über GitHub Pages.";
+          return;
+        }
+
+        // 3. Clean, honest empty state (no broken 404 link!)
+        metaVersion.textContent = "Ausstehend";
+        metaSize.textContent = "—";
+        if (repo && REPO_PATTERN.test(repo)) {
+          disableDownload(
+            "APK noch nicht hochgeladen",
+            "Im Repository " + repo + " wurde noch kein APK-Release gefunden. Lade die exportierte CyberOS.apk unter GitHub Releases hoch oder lege sie als docs/CyberOS.apk ab.",
+            "https://github.com/" + repo + "/releases/new"
+          );
+          statusHint.textContent = "Sobald ein Release mit .apk-Datei veröffentlicht ist, erscheint der direkte Download-Button hier automatisch.";
+        } else {
+          disableDownload(
+            "Repository verbinden",
+            "Öffne diese Seite über GitHub Pages (benutzer.github.io/repo/) oder trage dein Repository unten unter „GitHub-Quelle konfigurieren“ ein.",
+            "#repo-config"
+          );
+          statusHint.textContent = "Kein kaputter Link: Der Download aktiviert sich automatisch, sobald ein GitHub-Release vorliegt.";
+        }
+      }
+
+      async function verifyLocalFile(file) {
+        if (!file) return;
+        verifyResult.classList.remove("hidden");
+        setNotice(verifyBanner, "warn", "Berechne SHA-256 für " + file.name + " …");
+        verifyHash.textContent = "";
+
+        if (!window.crypto || !window.crypto.subtle) {
+          setNotice(verifyBanner, "err", "Dieser Browser unterstützt die Web Crypto API hier nicht (HTTPS erforderlich).");
+          return;
+        }
+        try {
+          var buffer = await file.arrayBuffer();
+          var digest = await window.crypto.subtle.digest("SHA-256", buffer);
+          var bytes = new Uint8Array(digest);
+          var hex = Array.from(bytes, function (b) {
+            return b.toString(16).padStart(2, "0");
+          }).join("");
+          verifyHash.textContent = hex;
+
+          if (officialSha256) {
+            if (hex === officialSha256) {
+              setNotice(verifyBanner, "ok", "Geprüft: Die SHA-256-Prüfsumme stimmt exakt mit dem offiziellen GitHub-Release überein.");
+            } else {
+              setNotice(verifyBanner, "err", "Warnung: Die SHA-256-Prüfsumme weicht vom offiziellen GitHub-Release ab. Bitte nicht installieren!");
+            }
+          } else {
+            setNotice(verifyBanner, "ok", "SHA-256 lokal berechnet (" + formatBytes(file.size) + "). Vergleiche den Wert mit deinem Release-Hash.");
+          }
+        } catch (_err) {
+          setNotice(verifyBanner, "err", "Die Datei konnte nicht gelesen werden.");
+        }
+      }
+
+      copyShaBtn.addEventListener("click", function () {
+        copyText(officialSha256, copyShaBtn);
+      });
+
+      copyLocalShaBtn.addEventListener("click", function () {
+        copyText(verifyHash.textContent, copyLocalShaBtn);
+      });
+
+      repoForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var value = repoInput.value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, "");
+        if (!REPO_PATTERN.test(value)) {
+          repoFeedback.textContent = "Bitte gib ein gültiges Format ein: benutzername/repository";
+          return;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, value);
+        } catch (_err) {
+          // Ignore storage error
+        }
+        repoFeedback.textContent = "Prüfe Releases für " + value + " …";
+        loadFromRepo(value);
+      });
+
+      apkFileInput.addEventListener("change", function () {
+        if (apkFileInput.files && apkFileInput.files[0]) {
+          verifyLocalFile(apkFileInput.files[0]);
+        }
+      });
+
+      dropzone.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+
+      dropzone.addEventListener("dragleave", function () {
+        dropzone.classList.remove("dragover");
+      });
+
+      dropzone.addEventListener("drop", function (event) {
+        event.preventDefault();
+        dropzone.classList.remove("dragover");
+        var files = event.dataTransfer && event.dataTransfer.files;
+        if (files && files[0]) {
+          verifyLocalFile(files[0]);
+        }
+      });
+
+      dropzone.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          apkFileInput.click();
+        }
+      });
+
+      loadFromRepo(detectRepoFromHost());
+    })();
+  </script>
+</body>
+</html>

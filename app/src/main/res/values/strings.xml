@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Cyber OS</string>
+    <string name="os_kernel_label">CyberOS 4.2 • Zero-Google</string>
+    <string name="nav_home">OS</string>
+    <string name="nav_cortex">CORTEX</string>
+    <string name="nav_messenger">Chat</string>
+    <string name="nav_store">Store</string>
+    <string name="nav_privacy">Schild</string>
+    <string name="cd_os_hero">Cyber OS Schutzschild Hintergrund</string>
+    <string name="cd_cortex_core">CORTEX KI-Kern</string>
+    <string name="cd_vault_banner">Zero-Trust Datenschutz-Tresor</string>
+    <string name="cd_store_banner">Cyber Vault Open-Source App Store</string>
+    <string name="cd_back">Zurück</string>
+    <string name="cd_send">Senden</string>
+    <string name="cd_verify_key">Schlüssel verifizieren</string>
+    <string name="cd_toggle_cipher">Chiffretexte anzeigen oder ausblenden</string>
+    <string name="cd_add_contact">Neuen verschlüsselten Kontakt erstellen</string>
+    <string name="cd_add_note">Neue verschlüsselte Notiz erstellen</string>
+    <string name="cd_clear_chat">Verlauf löschen</string>
+    <string name="cd_close">Schließen</string>
+    <string name="cd_search">Suchen</string>
+    <string name="cd_delete">Löschen</string>
+    <string name="cd_pin_app">Im OS-Dock anheften</string>
+    <string name="cd_call_contact">Über SIM anrufen</string>
+    <string name="cd_backspace">Letzte Ziffer löschen</string>
+    <string name="cd_browser_back">Seite zurück</string>
+    <string name="cd_browser_forward">Seite vor</string>
+    <string name="cd_browser_reload">Seite neu laden</string>
+</resources>

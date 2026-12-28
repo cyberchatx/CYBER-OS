@@ -1,0 +1,123 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUpdateRelease(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.version is string && data.version.size() >= 1 && data.version.size() <= 32 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1500 &&
+             data.cycleIndex is int && data.cycleIndex >= 1 && data.cycleIndex <= 1000 &&
+             data.newAppsCount is int && data.newAppsCount >= 0 && data.newAppsCount <= 100 &&
+             data.patchesCount is int && data.patchesCount >= 0 && data.patchesCount <= 200 &&
+             data.applied is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSecurityScan(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.riskLevel is string && data.riskLevel in ['NIEDRIG', 'MITTEL', 'HOCH', 'KRITISCH'] &&
+             data.score is int && data.score >= 0 && data.score <= 100 &&
+             data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 140 &&
+             data.reportText is string && data.reportText.size() >= 1 && data.reportText.size() <= 4000 &&
+             data.findingsCount is int && data.findingsCount >= 0 && data.findingsCount <= 100 &&
+             data.patched is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/update_releases/{releaseId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(releaseId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(releaseId) &&
+                       incoming().keys().hasAll(['userId', 'version', 'title', 'summary', 'cycleIndex', 'newAppsCount', 'patchesCount', 'applied', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'version', 'title', 'summary', 'cycleIndex', 'newAppsCount', 'patchesCount', 'applied', 'createdAt', 'updatedAt']) &&
+                       isValidUpdateRelease(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(releaseId) &&
+                       isValidUpdateRelease(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['applied', 'summary', 'title', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(releaseId);
+    }
+
+    match /users/{userId}/security_scans/{scanId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(scanId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       incoming().keys().hasAll(['userId', 'riskLevel', 'score', 'headline', 'reportText', 'findingsCount', 'patched', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'riskLevel', 'score', 'headline', 'reportText', 'findingsCount', 'patched', 'createdAt', 'updatedAt']) &&
+                       isValidSecurityScan(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(scanId) &&
+                       isValidSecurityScan(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['patched', 'score', 'riskLevel', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(scanId);
+    }
+
+    function isValidInboxMessage(data) {
+      return data.senderUid is string && data.senderUid == request.auth.uid &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+             data.senderPublicKeyBase64 is string && data.senderPublicKeyBase64.size() >= 32 && data.senderPublicKeyBase64.size() <= 512 &&
+             data.senderFingerprint is string && data.senderFingerprint.size() >= 6 && data.senderFingerprint.size() <= 64 &&
+             data.cipherTextBase64 is string && data.cipherTextBase64.size() >= 4 && data.cipherTextBase64.size() <= 16384 &&
+             data.ivBase64 is string && data.ivBase64.size() >= 8 && data.ivBase64.size() <= 128 &&
+             data.algorithm is string && data.algorithm.size() >= 4 && data.algorithm.size() <= 64 &&
+             data.burnAfterSeconds is int && data.burnAfterSeconds >= 0 && data.burnAfterSeconds <= 86400 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/inbox/{msgId} {
+      // Only the recipient can read or delete their encrypted inbox
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(msgId);
+      allow delete: if isOwner(userId) && isValidId(msgId);
+
+      // Any authenticated peer can drop a strictly validated ciphertext-only envelope
+      allow create: if isSignedIn() &&
+                       isValidId(msgId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['senderUid', 'senderName', 'senderPublicKeyBase64', 'senderFingerprint', 'cipherTextBase64', 'ivBase64', 'algorithm', 'burnAfterSeconds', 'createdAt']) &&
+                       incoming().keys().hasOnly(['senderUid', 'senderName', 'senderPublicKeyBase64', 'senderFingerprint', 'cipherTextBase64', 'ivBase64', 'algorithm', 'burnAfterSeconds', 'createdAt']) &&
+                       isValidInboxMessage(incoming());
+    }
+  }
+}

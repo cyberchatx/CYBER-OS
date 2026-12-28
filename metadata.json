@@ -1,0 +1,6 @@
+{
+  "name": "Cyber OS",
+  "description": "Futuristische, datenschutzorientierte Betriebssystem-Umgebung mit lokaler Datenbank, E2E-verschlüsseltem Messenger, Open-Source App Store, Datenschutz-Zentrale und intelligentem KI-Assistenten.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

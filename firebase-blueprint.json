@@ -1,0 +1,136 @@
+{
+  "entities": {
+    "UpdateRelease": {
+      "title": "UpdateRelease",
+      "description": "30-Tage Cyber OS Update-Paket mit KI-Sicherheitspatches und neuen Open-Source-Apps.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID des angemeldeten Google-Kontos."
+        },
+        "version": {
+          "type": "string",
+          "description": "Zielversion von Cyber OS (z. B. 4.3.0)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Titel des 30-Tage-Updates."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Kurzbeschreibung der neuen Funktionen und Patches."
+        },
+        "cycleIndex": {
+          "type": "integer",
+          "description": "Laufende Nummer des 30-Tage-Zyklus."
+        },
+        "newAppsCount": {
+          "type": "integer",
+          "description": "Anzahl neu bereitgestellter Open-Source-Apps."
+        },
+        "patchesCount": {
+          "type": "integer",
+          "description": "Anzahl behobener potenzieller Schwachstellen."
+        },
+        "applied": {
+          "type": "boolean",
+          "description": "Gibt an, ob das Update lokal installiert wurde."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-Zeitstempel via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-Zeitstempel der letzten Änderung via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "version",
+        "title",
+        "summary",
+        "cycleIndex",
+        "newAppsCount",
+        "patchesCount",
+        "applied",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SecurityScan": {
+      "title": "SecurityScan",
+      "description": "Proaktiver KI-Schwachstellen-Scan und Präventionsbericht.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID des angemeldeten Google-Kontos."
+        },
+        "riskLevel": {
+          "type": "string",
+          "enum": ["NIEDRIG", "MITTEL", "HOCH", "KRITISCH"],
+          "description": "Bewertete Gesamtrisikostufe."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Berechneter Sicherheits-Score (0-100)."
+        },
+        "headline": {
+          "type": "string",
+          "description": "Überschrift des KI-Schwachstellenberichts."
+        },
+        "reportText": {
+          "type": "string",
+          "description": "Zusammenfassung potenzieller Angriffsvektoren und Gegenmaßnahmen."
+        },
+        "findingsCount": {
+          "type": "integer",
+          "description": "Anzahl geprüfter bzw. gefundener Schwachstellen."
+        },
+        "patched": {
+          "type": "boolean",
+          "description": "Ob alle empfohlenen Gegenmaßnahmen angewendet wurden."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-Zeitstempel via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-Zeitstempel via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "riskLevel",
+        "score",
+        "headline",
+        "reportText",
+        "findingsCount",
+        "patched",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/update_releases/{releaseId}": {
+      "schema": {
+        "$ref": "#/entities/UpdateRelease"
+      },
+      "description": "Benutzerspezifische 30-Tage-Update-Historie für Cyber OS."
+    },
+    "/users/{userId}/security_scans/{scanId}": {
+      "schema": {
+        "$ref": "#/entities/SecurityScan"
+      },
+      "description": "Benutzerspezifische proaktive KI-Sicherheitsscans."
+    }
+  }
+}
