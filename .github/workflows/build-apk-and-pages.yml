@@ -2,7 +2,7 @@ name: Build Cyber OS APK & Deploy Download Page
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "master"]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -19,12 +19,13 @@ jobs:
   build-apk:
     name: Build Cyber OS APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     outputs:
       version_tag: ${{ steps.meta.outputs.version_tag }}
       download_url: ${{ steps.meta.outputs.download_url }}
       size_bytes: ${{ steps.meta.outputs.size_bytes }}
       sha256: ${{ steps.meta.outputs.sha256 }}
+      release_published: ${{ steps.gh_release.outcome == 'success' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,25 +36,89 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK Platform 37.0 & Build Tools
+      - name: Configure Android SDK & install API 37.0
         shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_DIR}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_DIR}" >> "$GITHUB_ENV"
 
-      - name: Prepare debug signing keystore
+          mkdir -p "$SDK_DIR"
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_DIR/cmdline-tools/"*/bin/sdkmanager \
+            "$(command -v sdkmanager 2>/dev/null || true)"; do
+            if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Downloading Android command-line tools..."
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+            rm -rf /tmp/cmdline-unpack
+            mkdir -p /tmp/cmdline-unpack
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-unpack
+            rm -rf "$SDK_DIR/cmdline-tools/latest"
+            mv /tmp/cmdline-unpack/cmdline-tools "$SDK_DIR/cmdline-tools/latest"
+            rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-unpack
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          echo "Using sdkmanager: $SDKMANAGER"
+          # Accept licenses without SIGPIPE exit failure
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+          set -o pipefail
+
+          # Refresh cmdline-tools if possible, then install platform-tools, build-tools & API 37
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "cmdline-tools;latest" || true
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          fi
+
+          "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "build-tools;37.0.0" || \
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" --channel=1 "platform-tools" "build-tools;37.0.0" || true
+
+          if ! "$SDKMANAGER" --sdk_root="$SDK_DIR" "platforms;android-37.0"; then
+            echo "Direct platforms;android-37.0 install failed; searching available android-37 packages..."
+            ALT_PKG=$("$SDKMANAGER" --sdk_root="$SDK_DIR" --list --include_obsolete --channel=3 2>/dev/null \
+              | awk '{print $1}' | grep -E '^platforms;android-37' | head -n 1 || true)
+            if [ -n "$ALT_PKG" ]; then
+              echo "Installing fallback package: $ALT_PKG"
+              "$SDKMANAGER" --sdk_root="$SDK_DIR" --channel=3 "$ALT_PKG"
+            else
+              echo "Available platforms:"
+              "$SDKMANAGER" --sdk_root="$SDK_DIR" --list 2>/dev/null | grep "platforms;android-" || true
+              exit 1
+            fi
+          fi
+
+          echo "sdk.dir=${SDK_DIR}" > local.properties
+          echo "### Android SDK Check" >> "$GITHUB_STEP_SUMMARY"
+          echo "- SDK Path: \`$SDK_DIR\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Platforms: \`$(ls "$SDK_DIR/platforms" | tr '\n' ' ')\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Build Tools: \`$(ls "$SDK_DIR/build-tools" | tr '\n' ' ')\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Prepare .env & debug signing keystore
         shell: bash
         run: |
-          if [ -f "debug.keystore.base64" ]; then
-            tr -d ' \t\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
+          if [ ! -f ".env" ] && [ -f ".env.example" ]; then
+            cp .env.example .env
+          fi
+          if [ ! -f "app/google-services.json" ]; then
+            echo "::warning::app/google-services.json is missing; Firebase runtime features may be unavailable."
+          fi
+          if [ -s "debug.keystore.base64" ]; then
+            tr -d ' \t\r\n' < debug.keystore.base64 | base64 -d > debug.keystore || rm -f debug.keystore
           fi
           if [ ! -s "debug.keystore" ]; then
-            echo "Generating fallback debug.keystore..."
+            echo "Generating fresh debug.keystore for CI signing..."
             rm -f debug.keystore
-            keytool -genkeypair -v \
+            keytool -genkeypair -noprompt \
               -keystore debug.keystore \
               -storepass android \
               -alias androiddebugkey \
@@ -65,17 +130,42 @@ jobs:
           fi
           keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey > /dev/null
 
-      - name: Setup Gradle
+      - name: Detect Gradle wrapper vs fallback
+        id: gradle_mode
+        shell: bash
+        run: |
+          if [ -f "gradlew" ] && [ -s "gradle/wrapper/gradle-wrapper.jar" ]; then
+            chmod +x ./gradlew
+            echo "use_wrapper=true" >> "$GITHUB_OUTPUT"
+            echo "cmd=./gradlew" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::gradle-wrapper.jar missing; falling back to setup-gradle 9.3.1"
+            echo "use_wrapper=false" >> "$GITHUB_OUTPUT"
+            echo "cmd=gradle" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Gradle (wrapper cache)
+        if: steps.gradle_mode.outputs.use_wrapper == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: false
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
+      - name: Setup Gradle 9.3.1 (fallback)
+        if: steps.gradle_mode.outputs.use_wrapper == 'false'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+          validate-wrappers: false
 
       - name: Build installable Cyber OS APK
         shell: bash
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          ${{ steps.gradle_mode.outputs.cmd }} :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
+            --stacktrace
 
       - name: Package APK, SHA-256 & release metadata
         id: meta
@@ -85,10 +175,12 @@ jobs:
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
           if [ ! -s "$APK_SRC" ]; then
             echo "ERROR: APK not found at $APK_SRC" >&2
+            find app/build/outputs -maxdepth 4 2>/dev/null || true
             exit 1
           fi
 
@@ -103,6 +195,9 @@ jobs:
             VERSION_TAG="$REF_NAME"
           else
             VERSION_TAG="v1.0.${RUN_NUMBER}"
+            if [ "${RUN_ATTEMPT:-1}" -gt 1 ]; then
+              VERSION_TAG="${VERSION_TAG}-r${RUN_ATTEMPT}"
+            fi
           fi
 
           echo "${SHA256}  CyberOS.apk" > dist/CyberOS.apk.sha256
@@ -115,6 +210,11 @@ jobs:
           echo "download_url=${DOWNLOAD_URL}" >> "$GITHUB_OUTPUT"
           echo "size_bytes=${SIZE_BYTES}" >> "$GITHUB_OUTPUT"
           echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+
+          echo "### APK erfolgreich erstellt" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version: \`${VERSION_TAG}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Größe: \`${SIZE_BYTES} Bytes\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- SHA-256: \`${SHA256}\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
@@ -135,6 +235,8 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release with CyberOS.apk
+        id: gh_release
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.version_tag }}
@@ -152,11 +254,19 @@ jobs:
           make_latest: "true"
           generate_release_notes: true
 
+      - name: Warn if Release permission missing
+        if: steps.gh_release.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::warning::APK was built and uploaded as workflow artifact 'CyberOS-APK', but publishing the GitHub Release failed. Enable 'Read and write permissions' under Settings -> Actions -> General -> Workflow permissions."
+          echo "- **Hinweis:** GitHub Release konnte nicht veröffentlicht werden (bitte unter *Settings → Actions → General* **Read and write permissions** aktivieren). Die APK ist oben direkt als Artifact \`CyberOS-APK\` verfügbar!" >> "$GITHUB_STEP_SUMMARY"
+
   deploy-pages:
     name: Deploy Download Page
     needs: build-apk
     if: always() && (needs.build-apk.result == 'success' || needs.build-apk.result == 'failure')
     runs-on: ubuntu-latest
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -170,7 +280,7 @@ jobs:
           cp -r docs _site
 
       - name: Attach release-info.json from APK build
-        if: needs.build-apk.result == 'success'
+        if: needs.build-apk.result == 'success' && needs.build-apk.outputs.release_published == 'true'
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
