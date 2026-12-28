@@ -974,6 +974,23 @@
         }, 1600);
       }
 
+      async function checkReleaseInfoJson() {
+        if (window.location.protocol !== "https:" && window.location.protocol !== "http:") {
+          return null;
+        }
+        try {
+          var res = await fetch("./release-info.json", { cache: "no-store" });
+          if (!res.ok) return null;
+          var info = await res.json();
+          if (!info || typeof info.downloadUrl !== "string" || !isSafeHttpsUrl(info.downloadUrl)) {
+            return null;
+          }
+          return info;
+        } catch (_err) {
+          return null;
+        }
+      }
+
       async function checkLocalApk() {
         if (window.location.protocol !== "https:" && window.location.protocol !== "http:") {
           return null;
@@ -1008,7 +1025,43 @@
           footerRepo.textContent = "GitHub Pages bereit";
         }
 
-        // 1. Check optional GitHub Release first for version + checksum metadata
+        // 1. Check auto-generated ./release-info.json from GitHub Actions (fast, zero API rate limit)
+        var bundledInfo = await checkReleaseInfoJson();
+        if (bundledInfo) {
+          var bRepo = typeof bundledInfo.repo === "string" && REPO_PATTERN.test(bundledInfo.repo) ? bundledInfo.repo : repo;
+          var bVersion = typeof bundledInfo.version === "string" ? bundledInfo.version : "Release";
+          var bName = typeof bundledInfo.fileName === "string" ? bundledInfo.fileName : "CyberOS.apk";
+          var bDate = "";
+          if (typeof bundledInfo.publishedAt === "string") {
+            var bd = new Date(bundledInfo.publishedAt);
+            if (!Number.isNaN(bd.getTime())) {
+              bDate = " · " + bd.toLocaleDateString("de-DE");
+            }
+          }
+          if (bRepo) {
+            releasesLink.setAttribute("href", "https://github.com/" + bRepo + "/releases");
+            releasesLink.setAttribute("target", "_blank");
+            footerRepo.textContent = "github.com/" + bRepo;
+            repoInput.value = bRepo;
+          }
+          enableDownload(
+            bundledInfo.downloadUrl,
+            "APK herunterladen (" + bVersion + ")",
+            bVersion,
+            Number(bundledInfo.sizeBytes || 0),
+            "Automatisch auf GitHub gebaut: " + bName + bDate
+          );
+          statusHint.textContent = "Direkt installierbare APK aus dem GitHub-Actions-Release.";
+          var bSha = typeof bundledInfo.sha256 === "string" ? bundledInfo.sha256.trim() : "";
+          if (SHA_PATTERN.test(bSha)) {
+            officialSha256 = bSha.toLowerCase();
+            shaText.textContent = officialSha256;
+            shaWrap.classList.remove("hidden");
+          }
+          return;
+        }
+
+        // 2. Check GitHub Releases API for latest APK asset
         if (repo && REPO_PATTERN.test(repo)) {
           try {
             var apiRes = await fetch("https://api.github.com/repos/" + repo + "/releases/latest", {
@@ -1038,7 +1091,6 @@
                 );
                 statusHint.textContent = "Direkter HTTPS-Download von GitHub Releases (" + repo + ").";
 
-                // Read optional SHA-256 digest if GitHub exposes it
                 var digest = typeof apk.digest === "string" ? apk.digest.replace(/^sha256:/i, "").trim() : "";
                 if (SHA_PATTERN.test(digest)) {
                   officialSha256 = digest.toLowerCase();
@@ -1053,7 +1105,7 @@
           }
         }
 
-        // 2. Fallback: check for ./CyberOS.apk directly in /docs
+        // 3. Fallback: check for ./CyberOS.apk directly in /docs
         var localApk = await checkLocalApk();
         if (localApk) {
           enableDownload(
@@ -1067,16 +1119,16 @@
           return;
         }
 
-        // 3. Clean, honest empty state (no broken 404 link!)
+        // 4. Clean, honest empty state (no broken 404 link!)
         metaVersion.textContent = "Ausstehend";
         metaSize.textContent = "—";
         if (repo && REPO_PATTERN.test(repo)) {
           disableDownload(
-            "APK noch nicht hochgeladen",
-            "Im Repository " + repo + " wurde noch kein APK-Release gefunden. Lade die exportierte CyberOS.apk unter GitHub Releases hoch oder lege sie als docs/CyberOS.apk ab.",
-            "https://github.com/" + repo + "/releases/new"
+            "APK wird über Actions gebaut",
+            "Im Repository " + repo + " wurde noch kein APK-Release gefunden. Sobald der GitHub-Actions-Workflow „Build Cyber OS APK & Deploy Download Page“ durchgelaufen ist, erscheint hier automatisch der Download-Button.",
+            "https://github.com/" + repo + "/actions"
           );
-          statusHint.textContent = "Sobald ein Release mit .apk-Datei veröffentlicht ist, erscheint der direkte Download-Button hier automatisch.";
+          statusHint.textContent = "Öffne GitHub Actions, um den laufenden APK-Build zu verfolgen oder manuell zu starten.";
         } else {
           disableDownload(
             "Repository verbinden",

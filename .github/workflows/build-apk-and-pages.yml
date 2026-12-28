@@ -1,0 +1,190 @@
+name: Build Cyber OS APK & Deploy Download Page
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "cyberos-build-and-pages"
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    name: Build Cyber OS APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version_tag: ${{ steps.meta.outputs.version_tag }}
+      download_url: ${{ steps.meta.outputs.download_url }}
+      size_bytes: ${{ steps.meta.outputs.size_bytes }}
+      sha256: ${{ steps.meta.outputs.sha256 }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 37.0 & Build Tools
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Prepare debug signing keystore
+        shell: bash
+        run: |
+          if [ -f "debug.keystore.base64" ]; then
+            tr -d ' \t\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
+          fi
+          if [ ! -s "debug.keystore" ]; then
+            echo "Generating fallback debug.keystore..."
+            rm -f debug.keystore
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Cyber OS,C=DE"
+          fi
+          keytool -list -keystore debug.keystore -storepass android -alias androiddebugkey > /dev/null
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build installable Cyber OS APK
+        shell: bash
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Package APK, SHA-256 & release metadata
+        id: meta
+        shell: bash
+        env:
+          REPO_NAME: ${{ github.repository }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -s "$APK_SRC" ]; then
+            echo "ERROR: APK not found at $APK_SRC" >&2
+            exit 1
+          fi
+
+          mkdir -p dist
+          cp "$APK_SRC" dist/CyberOS.apk
+
+          SHA256=$(sha256sum dist/CyberOS.apk | awk '{print $1}')
+          SIZE_BYTES=$(stat -c%s dist/CyberOS.apk)
+          PUBLISHED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          if [ "$REF_TYPE" = "tag" ]; then
+            VERSION_TAG="$REF_NAME"
+          else
+            VERSION_TAG="v1.0.${RUN_NUMBER}"
+          fi
+
+          echo "${SHA256}  CyberOS.apk" > dist/CyberOS.apk.sha256
+          DOWNLOAD_URL="https://github.com/${REPO_NAME}/releases/download/${VERSION_TAG}/CyberOS.apk"
+
+          export VERSION_TAG SHA256 SIZE_BYTES PUBLISHED_AT DOWNLOAD_URL
+          python3 -c 'import json, os; data = {"repo": os.environ["REPO_NAME"], "version": os.environ["VERSION_TAG"], "fileName": "CyberOS.apk", "downloadUrl": os.environ["DOWNLOAD_URL"], "sizeBytes": int(os.environ["SIZE_BYTES"]), "sha256": os.environ["SHA256"], "publishedAt": os.environ["PUBLISHED_AT"]}; open("dist/release-info.json", "w", encoding="utf-8").write(json.dumps(data, indent=2))'
+
+          echo "version_tag=${VERSION_TAG}" >> "$GITHUB_OUTPUT"
+          echo "download_url=${DOWNLOAD_URL}" >> "$GITHUB_OUTPUT"
+          echo "size_bytes=${SIZE_BYTES}" >> "$GITHUB_OUTPUT"
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CyberOS-APK
+          path: |
+            dist/CyberOS.apk
+            dist/CyberOS.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload release-info.json artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-info
+          path: dist/release-info.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release with CyberOS.apk
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.version_tag }}
+          name: Cyber OS ${{ steps.meta.outputs.version_tag }}
+          body: |
+            Automatisch auf GitHub Actions gebaute, direkt installierbare Android-APK von **Cyber OS**.
+
+            - **Datei:** `CyberOS.apk`
+            - **SHA-256:** `${{ steps.meta.outputs.sha256 }}`
+            - **Paket-ID:** `com.aistudio.cyberos.vxrqkn`
+            - **Android:** API 24+ (Android 7.0 oder neuer)
+          files: |
+            dist/CyberOS.apk
+            dist/CyberOS.apk.sha256
+          make_latest: "true"
+          generate_release_notes: true
+
+  deploy-pages:
+    name: Deploy Download Page
+    needs: build-apk
+    if: always() && (needs.build-apk.result == 'success' || needs.build-apk.result == 'failure')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare Pages site directory
+        run: |
+          rm -rf _site
+          cp -r docs _site
+
+      - name: Attach release-info.json from APK build
+        if: needs.build-apk.result == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: release-info
+          path: _site
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
