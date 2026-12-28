@@ -168,7 +168,7 @@ class CyberOsViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private val _signedInUid = MutableStateFlow(Firebase.auth.currentUser?.uid)
+    private val _signedInUid = MutableStateFlow(runCatching { Firebase.auth.currentUser?.uid }.getOrNull())
     val signedInUid: StateFlow<String?> = _signedInUid.asStateFlow()
 
     private val _selectedTab = MutableStateFlow(CyberTab.HOME)
@@ -374,7 +374,7 @@ class CyberOsViewModel(application: Application) : AndroidViewModel(application)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     init {
-        Firebase.auth.addAuthStateListener(authStateListener)
+        runCatching { Firebase.auth.addAuthStateListener(authStateListener) }
         usbReceiver = usbHelper.registerEventsReceiver { _, msg ->
             refreshUsbDevices()
             if (!msg.isNullOrBlank()) _snackbarMessage.value = msg
@@ -398,7 +398,7 @@ class CyberOsViewModel(application: Application) : AndroidViewModel(application)
 
     override fun onCleared() {
         super.onCleared()
-        Firebase.auth.removeAuthStateListener(authStateListener)
+        runCatching { Firebase.auth.removeAuthStateListener(authStateListener) }
         stopFirebaseObservers()
         usbHelper.unregisterReceiver(usbReceiver)
         usbReceiver = null
